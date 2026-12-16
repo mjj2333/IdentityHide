@@ -254,6 +254,7 @@ export default function AccountScreen({ onBack }) {
           <RedeemCodeModal
             onClose={() => setShowRedeem(false)}
             onSuccess={() => setShowRedeem(false)}
+            onGetPremium={() => { setShowRedeem(false); setShowSubscribe(true); }}
           />
         )}
 

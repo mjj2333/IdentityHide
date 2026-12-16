@@ -798,6 +798,7 @@ export default function BatchGridScreen({ onBack, onExport, onEditImage }) {
         <RedeemCodeModal
           onClose={() => setShowRedeem(false)}
           onSuccess={() => setShowRedeem(false)}
+          onGetPremium={() => { setShowRedeem(false); setShowSubscribe(true); }}
         />
       )}
 

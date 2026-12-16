@@ -19,6 +19,12 @@
 // subsequent entitlement check, so there's nothing for a forger to bypass.
 //
 // Rate-limited to 10 requests/min/IP to slow down code brute-forcing.
+//
+// CLOSED (2026-12): the beta has ended, so new redemptions are refused with
+// a 410 and an "expired" message for every code. People who redeemed a code
+// earlier keep access: their browser stored the code, and the entitlement
+// endpoint's ?code= check is unchanged. Set BETA_REDEMPTION_OPEN=true in the
+// Netlify environment to reopen redemption.
 import { createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { rateLimit, checkOrigin } from './rateLimit.js';
@@ -31,6 +37,13 @@ function getSupabase() {
     supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
   }
   return supabase;
+}
+
+export const BETA_CLOSED_MESSAGE =
+  'This beta code has expired. The beta has ended, but Premium gives you unlimited tattoo removal, bigger batches and no ads.';
+
+function redemptionOpen() {
+  return process.env.BETA_REDEMPTION_OPEN === 'true';
 }
 
 function hashCode(plaintext) {
@@ -50,6 +63,16 @@ async function redeemBetaCodeHandler(event) {
 
   const rl = await rateLimit(event, 10);
   if (rl.limited) return rl.response;
+
+  // Same answer for every code, valid or not, so a closed beta can't be used
+  // to test which codes are real.
+  if (!redemptionOpen()) {
+    return {
+      statusCode: 410,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ error: 'beta_closed', message: BETA_CLOSED_MESSAGE }),
+    };
+  }
 
   let body;
   try { body = JSON.parse(event.body || '{}'); }

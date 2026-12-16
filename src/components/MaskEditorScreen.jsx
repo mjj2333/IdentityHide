@@ -1727,6 +1727,7 @@ export default function MaskEditorScreen() {
         <RedeemCodeModal
           onClose={() => setShowRedeem(false)}
           onSuccess={() => setShowRedeem(false)}
+          onGetPremium={() => { setShowRedeem(false); setShowSubscribe(true); }}
         />
       )}
 

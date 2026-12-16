@@ -24,6 +24,13 @@ export async function redeemBetaCode({ code }) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ code }),
   });
+  if (res.status === 410) {
+    // The beta has ended: the server refuses every new redemption.
+    const body = await res.json().catch(() => ({}));
+    const err = new Error(body.message || 'This beta code has expired.');
+    err.code = 'beta_closed';
+    throw err;
+  }
   if (!res.ok) {
     const text = await res.text().catch(() => '');
     throw new Error(text || `Redemption failed (${res.status})`);
